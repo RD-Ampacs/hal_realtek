@@ -2,4 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 rsource "ameba/Kconfig"
+if SOC_SERIES_RTL87X3G
+rsource "rtl87x3g/Kconfig"
+else
 rsource "bee/Kconfig"
+endif
