@@ -240,6 +240,10 @@ uint8_t hw_timer_get_free_timer_number(void);
   */
 void hw_timer_print_all_users(void);
 
+/* Last hardware-timer PM refusal, sampled without logging from the idle path. */
+uint32_t hw_timer_pm_reject_count(uint8_t *timer_id, const char **name,
+                                  const char **reason);
+
 /**
   * @brief  Print hw timer register information.
   * \xrefitem Added_API_2_12_0_0 "Added Since 2.12.0.0" "Added API"

@@ -197,6 +197,19 @@ extern bool hw_timer_update_isr(VECTORn_Type v_num, IRQ_Fun isr_handler, bool is
 #define HW_TIMER_PM_PRINT_INTERVAL                    (5000)
 
 static bool hw_timer_pm_check(uint32_t *p_next_wake_up_time);
+static volatile uint32_t hw_timer_pm_rejections;
+static uint8_t hw_timer_pm_last_id;
+static const char *hw_timer_pm_last_name;
+static const char *hw_timer_pm_last_reason;
+
+uint32_t hw_timer_pm_reject_count(uint8_t *timer_id, const char **name,
+                                  const char **reason)
+{
+    *timer_id = hw_timer_pm_last_id;
+    *name = hw_timer_pm_last_name ? hw_timer_pm_last_name : "none";
+    *reason = hw_timer_pm_last_reason ? hw_timer_pm_last_reason : "none";
+    return hw_timer_pm_rejections;
+}
 extern void hw_timer_rcc_clock_cmd(T_HW_TIMER_ID id);
 extern VECTORn_Type hw_timer_get_vectorn_from_id(T_HW_TIMER_ID id);
 extern IRQn_Type hw_timer_get_irqn_from_id(T_HW_TIMER_ID id);
@@ -1706,6 +1719,10 @@ static bool hw_timer_pm_check(uint32_t *p_next_wake_up_time)
     }
     else
     {
+        hw_timer_pm_last_id = i;
+        hw_timer_pm_last_name = hw_timer_pool.item[i].user_name;
+        hw_timer_pm_last_reason = hw_timer_pm_check_fail_reason;
+        ++hw_timer_pm_rejections;
         hw_timer_print_count++;
         if (hw_timer_print_count > HW_TIMER_PM_PRINT_INTERVAL)
         {
